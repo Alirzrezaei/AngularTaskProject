@@ -1,6 +1,7 @@
-import {Component, Output, EventEmitter} from '@angular/core';
+import {Component, Output, EventEmitter, inject, Input} from '@angular/core';
 import {FormsModule} from "@angular/forms";
 import {taskData} from "../task/task.model";
+import {TasksService} from "../tasks.service";
 
 @Component({
   selector: 'app-new-task',
@@ -13,11 +14,13 @@ export class NewTaskComponent {
   addedTitle = '';
   addedSummary = '';
   addedDueDate = '';
-  @Output() cancel = new EventEmitter<void>();
-  @Output() addNewTask = new EventEmitter<taskData>();
+  @Input({required:true}) userId!: string;
 
-  onCancel() {
-    this.cancel.emit();
+  private taskService= inject(TasksService);
+  @Output() close = new EventEmitter<void>();
+
+  onClose() {
+    this.close.emit();
   }
   onSubmit() {
     console.log('New Task Submitted:');
@@ -25,10 +28,8 @@ export class NewTaskComponent {
     console.log('Summary:', this.addedSummary);
     console.log('Due Date:', this.addedDueDate);
     // Here you would typically also emit an event or call a service to actually add the task
-    this.addNewTask.emit({
-      title: this.addedTitle,
-      summary: this.addedSummary,
-      date: this.addedDueDate
-    });
+   this.taskService.addTask({title:this.addedTitle
+   , date:this.addedDueDate, summary: this.addedSummary}, this.userId);
+    this.onClose();
   }
 }
